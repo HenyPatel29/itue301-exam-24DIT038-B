@@ -1,7 +1,7 @@
 
 const mongoose = require("mongoose");
 
-const allowedSlots = [
+const allowedTimeSlots = [
   "09:00",
   "09:30",
   "10:00",
@@ -12,28 +12,31 @@ const allowedSlots = [
   "12:30"
 ];
 
+const allowedVisitTypes = ["in-person", "video"];
+
 const validateAppointment = (req, res, next) => {
   const { doctorId, date, timeSlot, visitType } = req.body;
 
   // Check doctor ID
-  if (!mongoose.isValidObjectId(doctorId)) {
+  if (!mongoose.Types.ObjectId.isValid(doctorId)) {
     return res.status(400).json({
       success: false,
-      message: "Invalid doctor ID"
+      message: "Please select a valid doctor."
     });
   }
 
-  // Check date
+  // Check date format
   if (
     typeof date !== "string" ||
     !/^\d{4}-\d{2}-\d{2}$/.test(date)
   ) {
     return res.status(400).json({
       success: false,
-      message: "Date must be in YYYY-MM-DD format"
+      message: "Please provide a valid appointment date."
     });
   }
 
+  // Check whether the date actually exists
   const parsedDate = new Date(`${date}T00:00:00.000Z`);
 
   if (
@@ -42,33 +45,38 @@ const validateAppointment = (req, res, next) => {
   ) {
     return res.status(400).json({
       success: false,
-      message: "Invalid appointment date"
+      message: "Please provide a valid appointment date."
     });
   }
 
+  // Compare against today's local date
   const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
+  const todayString = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
 
-  if (parsedDate < today) {
+  if (date < todayString) {
     return res.status(400).json({
       success: false,
-      message: "Appointment date cannot be in the past"
+      message: "Appointment date cannot be in the past."
     });
   }
 
   // Check time slot
-  if (!allowedSlots.includes(timeSlot)) {
+  if (!allowedTimeSlots.includes(timeSlot)) {
     return res.status(400).json({
       success: false,
-      message: "Invalid appointment time slot"
+      message: "Please select a valid time slot."
     });
   }
 
   // Check visit type
-  if (!["in-person", "video"].includes(visitType)) {
+  if (!allowedVisitTypes.includes(visitType)) {
     return res.status(400).json({
       success: false,
-      message: "Invalid visit type"
+      message: "Please select a valid visit type."
     });
   }
 

@@ -4,12 +4,22 @@ const cors = require("cors");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
+const requestLogger = require("./middleware/requestLogger");
+const authRoutes = require("./routes/authRoutes");
+const doctorRoutes = require("./routes/doctorRoutes");
 
 const app = express();
 
+// Global middleware
 app.use(cors());
 app.use(express.json());
+app.use(requestLogger);
 
+// Authentication routes
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/doctors", doctorRoutes);
+
+// Home route
 app.get("/", (req, res) => {
   res.json({
     success: true,
@@ -17,6 +27,7 @@ app.get("/", (req, res) => {
   });
 });
 
+// Start server
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {

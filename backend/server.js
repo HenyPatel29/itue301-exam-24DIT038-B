@@ -2,6 +2,7 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+require("./listeners/reminderListener");
 
 const connectDB = require("./config/db");
 const requestLogger = require("./middleware/requestLogger");

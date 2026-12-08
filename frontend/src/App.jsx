@@ -6,21 +6,18 @@ import {
   Navigate
 } from "react-router-dom";
 
+import { lazy, Suspense } from "react";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import BookAppointment from "./pages/BookAppointment";
+import MyAppointments from "./pages/MyAppointments";
+import NavBar from "./components/NavBar";
 
 import { useAuth } from "./context/AuthContext";
 
-// Temporary My Appointments page
-function MyAppointments() {
-  return <h1>My Appointments Page</h1>;
-}
-
-// Temporary Doctor Panel
-function DoctorPanel() {
-  return <h1>Doctor Dashboard</h1>;
-}
+// Lazy-loaded Doctor Panel
+const DoctorPanel = lazy(() => import("./pages/DoctorPanel"));
 
 // Protected Route
 function ProtectedRoute({ children, allowedRoles }) {
@@ -40,15 +37,13 @@ function ProtectedRoute({ children, allowedRoles }) {
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <NavBar />
 
-        {/* Login */}
+      <Routes>
         <Route path="/" element={<Login />} />
 
-        {/* Registration */}
         <Route path="/register" element={<Register />} />
 
-        {/* Book Appointment */}
         <Route
           path="/book-appointment"
           element={
@@ -58,7 +53,6 @@ function App() {
           }
         />
 
-        {/* My Appointments */}
         <Route
           path="/my-appointments"
           element={
@@ -68,22 +62,21 @@ function App() {
           }
         />
 
-        {/* Doctor Dashboard */}
         <Route
-          path="/doctor"
-          element={
-            <ProtectedRoute allowedRoles={["doctor"]}>
-              <DoctorPanel />
-            </ProtectedRoute>
-          }
-        />
+  path="/doctor"
+  element={
+    <ProtectedRoute allowedRoles={["doctor"]}>
+      <Suspense fallback={<h2>Loading Doctor Dashboard...</h2>}>
+        <DoctorPanel />
+      </Suspense>
+    </ProtectedRoute>
+  }
+/>
 
-        {/* Unknown Routes */}
         <Route
           path="*"
           element={<Navigate to="/" replace />}
         />
-
       </Routes>
     </BrowserRouter>
   );
